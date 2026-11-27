@@ -1,0 +1,39 @@
+install.packages("bipartite")
+library(bipartite)
+library(network)
+library(openxlsx)
+library(readxl)
+#設定目標檔案夾
+setwd("Pathway") 
+#讀取檔案####
+my_data<-read.csv("filename.csv")
+
+#將所有NA的值改為0
+my_data[is.na(my_data)] <-0
+#將my_data的col_name和raw_name改成我們資料表的第一行或列，並且命名成my_data1
+my_data1 = as.data.frame(my_data,row.names = my_data$species)
+my_data1 = subset(my_data1,select = -c(species))
+
+#資料表轉置
+T0<-t(my_data)
+T1<-t(my_data1)
+
+#套色####
+#讀取昆蟲顏色檔案
+Color_high<-read.xlsx("檔案名稱") 
+Color_low<-read.xlsx("檔案名稱") 
+
+#設定上層昆蟲的顏色及下層植物顏色
+Color_H<-Color_high$欄位
+Color_L<-Color_low$欄位
+
+#繪製二分圖
+plotweb(T1,method="normal",y.lim = c(-1,2.5),col.high = Color_high,)
+#計算網路結構數值
+property <- networklevel(my_data1)
+#寫入CSV檔
+write.csv(property,"檔名.csv")
+
+#繪製模組化交互作用矩陣圖
+mod <- computeModules(T1)
+plotModuleWeb(mod)
