@@ -1,0 +1,20 @@
+#固定路徑
+setwd(“pathway”) 
+my_data<-read.csv(“filename.csv”)
+my_data[is.na(my_data)] <-0#將NA的地方都填寫為0
+#以下兩個步驟都是將my_data的col_name和raw_name改成我們資料表的第一行或列
+my_data1 = as.data.frame(my_data,row.names = my_data$species)
+my_data1 = subset(my_data1,select = -c(species))
+#不同數值的null model#####
+#計算一次就好
+#使用第四個理論，因為第四個理論是用來量化整個交互作用網絡，而且適用於二分圖，並且做1000次的隨機分布
+nulls1<-nullmodel(my_data1, N=1000, method = 4)
+##Connectance############
+obs<- unlist(networklevel(my_data1, index=”connectance”))
+obs[“connectance”]
+null <- unlist(sapply(nulls2024_3, networklevel, index=”connectance”)) 
+#作機率密度函數圖
+#main = 標題
+plot(density(null), xlim=c(min(obs, min(null)), max(obs, max(null))), main="Comparison of observed with null model 2024 Term3 Connectance")
+abline(v=obs, col="red", lwd=2)
+
