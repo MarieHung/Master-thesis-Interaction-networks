@@ -1,0 +1,52 @@
+#安裝這兩個套件
+install.packages("tidyverse")
+install.packages("showtext")
+library(tidyverse)
+library(showtext)
+showtext_auto() #支援中文字
+# 讀取資料
+web_data <- read.csv("DataName.csv", row.names = 1, check.names = FALSE)
+# 計算每個植物總和，並依照數值大小排序（大的在上）
+plant_order <- web_data %>%
+  mutate(Total = rowSums(., na.rm = TRUE)) %>%
+  arrange(desc(Total)) %>%
+  rownames()
+
+# 資料轉為長格式
+web_long <- web_data %>%
+  rownames_to_column(var = "Plant") %>%
+  pivot_longer(cols = -Plant, names_to = "Week", values_to = "Value")
+
+web_long$Value <- as.numeric(web_long$Value)
+
+# 把 Plant 轉為 factor 並依照 plant_order 排序（數字大的在最上面）
+web_long$Plant <- factor(web_long$Plant, levels = rev(plant_order))
+
+# 設定灰階色階（白 → 黑）
+gray_levels <- c("white", "#d9d9d9", "#969696", "#525252", "black")
+breaks <- quantile(web_long$Value, probs = seq(0, 1, length.out = 6), na.rm = TRUE)
+
+# 繪圖
+p <- ggplot(web_long, aes(x = Week, y = Plant, fill = Value)) +
+  geom_tile(color = "black", linewidth = 0.2) +
+  scale_fill_gradientn(
+    colours = gray_levels,
+    values = scales::rescale(breaks),
+    na.value = "white"
+  ) +
+  labs(
+    title = "Plant Flowering numbers Across Terms in 2023",
+    x = "Term",
+    y = "Plant Species"
+  ) +
+  theme_minimal(base_size = 14) +
+  theme(
+    axis.text.x = element_text(size = 14, angle = 45, hjust = 1, vjust = 1),
+    axis.text.y = element_text(size = 12),
+    axis.title.x = element_text(size = 16),
+    axis.title.y = element_text(size = 16),
+    plot.title = element_text(size = 18, face = "bold", hjust = 0.5),
+    panel.grid = element_blank()
+  )
+# 顯示圖
+print(p)
