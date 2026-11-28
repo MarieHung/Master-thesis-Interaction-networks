@@ -1,0 +1,20 @@
+# 讀取資料
+df <- read.csv("Pathway")
+# 日期轉換
+df$date <- as.Date(paste0("2023-", gsub("月", "-", gsub("日", "", df$日期))), format="%Y-%m-%d")
+# 統計每天的出現筆數
+daily_count <- df %>%
+  group_by(date) %>%
+  summarise(count = n())
+#畫圖
+ggplot(daily_count, aes(x = date, y = count)) +
+  geom_point(color = "darkblue", size = 2) +
+  geom_smooth(method = "loess", se = TRUE, color = "black", size = 1.2) +
+  scale_x_date(date_breaks = "7 day", date_labels = "%m/%d") +  # 每 7天一格，格式改為 7/15
+  labs(title = "The Tendency of Hymenoptera in 2023",
+       x = "Date", y = "Number") +
+  theme_minimal(base_size = 14) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    plot.title = element_text(hjust = 0.5)  # 這一行意思是標題置中
+  )
