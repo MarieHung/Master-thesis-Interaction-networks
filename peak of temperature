@@ -1,0 +1,25 @@
+library(openxlsx)
+setwd("Pathway")
+Temperature_value<-read.xlsx("2023合歡山月均溫.xlsx")
+#資料
+month <- c(Temperature_value$`觀測時間(month)`)
+# 三組溫度資料
+temp1 <- c(Temperature_value$`最高氣溫(℃)`)
+temp2 <- c(Temperature_value$`最低氣溫(℃)`)
+temp3 <- c(Temperature_value$`氣溫(℃)`)
+# 畫第一條線
+plot(month, temp1, type = "o", col = "blue", lty = 1, pch = 16,
+     ylim = c(-10, 35), xlab = "Month", ylab = "Temperature (°C)",
+     main = "Monthly Temperature in 2023")
+# 第一條標籤
+text(month, temp1, labels = temp1, pos = 3, col = "blue", cex = 0.8)
+# 第二條線
+lines(month, temp2, type = "o", col = "red", lty = 2, pch = 17)
+text(month, temp2, labels = temp2, pos = 1, col = "red", cex = 0.8)
+# 第三條線
+lines(month, temp3, type = "o", col = "darkgreen", lty = 3, pch = 15)
+text(month, temp3, labels = temp3, pos = 3, col = "darkgreen", cex = 0.8)
+# 圖例
+legend("topleft", legend = c("High","Low", "Average"),
+       col = c("blue", "red", "darkgreen"),
+       lty = c(1, 2, 3), pch = c(16, 17, 15),cex=0.7)
