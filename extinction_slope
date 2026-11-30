@@ -1,0 +1,76 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+import seaborn as sns
+from io import StringIO
+
+df = pd.read_csv('檔名.csv')
+
+df.iloc[:, 1:] = df.iloc[:, 1:].fillna(0).astype(int)
+
+# 總訪問數計算每一物種（列）的重要性分數
+df["total_visits"] = df.iloc[:, 1:].sum(axis=1)
+
+# 排序後逐一移除物種並計算剩餘訪問數(或花粉數)
+sorted_df = df.sort_values(by="total_visits", ascending=False)
+total_visits_all = df.iloc[:, 1:-1].sum().sum()
+
+extinction_curve = []
+remaining_df = df.copy()
+
+for i in range(len(sorted_df)):
+    to_remove = sorted_df.iloc[:i+1]["species"]
+    remaining = df[~df["species"].isin(to_remove)]
+    remaining_total = remaining.iloc[:, 1:-1].sum().sum()
+    extinction_curve.append(remaining_total / total_visits_all)
+
+# 繪圖
+plt.figure(figsize=(10, 6))
+plt.plot(range(1, len(extinction_curve) + 1), extinction_curve, marker='o')
+plt.title("Extinction Curve")
+plt.xlabel("Number of species removed")
+plt.ylabel("Remaining proportion of total visits")
+plt.grid(True)
+plt.tight_layout()
+plt.show()
+
+# 計算 keystone score：原始總量 - extinction area
+area_under_curve = np.trapz(extinction_curve, dx=1)
+keystone_score = 1 - area_under_curve / len(extinction_curve)
+
+keystone_score, df[["species", "total_visits"]]
+
+decrease_impacts = []
+remaining_df = df.copy()
+sorted_df = df.sort_values(by="total_visits", ascending=False)
+
+for i in range(len(sorted_df)):
+    to_remove = sorted_df.iloc[i]["species"]
+    before_removal = remaining_df.iloc[:, 1:-1].sum().sum()
+    remaining_df = remaining_df[remaining_df["species"] != to_remove]
+    after_removal = remaining_df.iloc[:, 1:-1].sum().sum()
+    impact = before_removal - after_removal
+    decrease_impacts.append({
+        "species": to_remove,
+        "impact": impact
+    })
+
+impact_df = pd.DataFrame(decrease_impacts)
+impact_df["impact_ratio"] = impact_df["impact"] / total_visits_all
+
+# 設定門檻：取前 20% 貢獻比例的物種視為 keystone species
+threshold = impact_df["impact_ratio"].quantile(0.80)
+keystone_species = impact_df[impact_df["impact_ratio"] >= threshold]
+
+# 繪圖
+plt.figure(figsize=(10, 6))
+sns.barplot(data=keystone_species, x="impact_ratio", y="species", palette="viridis")
+plt.title("Top Keystone Species by Impact Ratio")
+plt.xlabel("Impact on Total Visit Ratio")
+plt.ylabel("Species")
+plt.grid(True, axis='x')
+plt.tight_layout()
+plt.show()
+
+keystone_species.sort_values(by="impact_ratio", ascending=False)
+
