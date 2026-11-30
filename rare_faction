@@ -1,0 +1,11 @@
+#set the colors
+Color_T<-c("red","blue","purple","black","#3EBB00")
+
+rarecurve(T1,step=1, sample = 130, col = Color_T, cex = 0.8, main="Rarefaction curve in 2023")
+
+S <- specnumber(T1) # observed number of species
+(raremax <- min(rowSums(T1))) # give the critical value
+Srare <- rarefy(T1, raremax)
+plot(S, Srare, xlab = "Observed No. of Species", ylab = "Rarefied No. of Species")
+abline(0, 1,col="red")
+rarecurve(T1, step = 1, sample = raremax, col = Color_T, cex = 0.6, main="Rarefaction curve in 2023")
